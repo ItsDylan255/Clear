@@ -21,7 +21,6 @@ import android.content.ContextWrapper
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Lightbulb
-import com.example.clear.ui.ideas.IdeasScreen
 import androidx.compose.ui.graphics.vector.ImageVector
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -55,7 +54,6 @@ import com.example.clear.model.CheckInCategory
 import com.example.clear.model.Meditations
 import com.example.clear.model.Situations
 import com.example.clear.ui.akut.AkutScreen
-import com.example.clear.reminder.ExerciseNotifier
 import com.example.clear.tr
 import com.example.clear.ui.akut.EmergencyCardScreen
 import com.example.clear.ui.akut.ExerciseScreen
@@ -65,7 +63,6 @@ import com.example.clear.ui.akut.ThoughtListScreen
 import com.example.clear.ui.akut.SituationScreen
 import com.example.clear.ui.anker.AnkerEmotionPickScreen
 import com.example.clear.ui.anker.EmergencyManageScreen
-import com.example.clear.ui.anker.IdeasManageScreen
 import com.example.clear.ui.anker.WarningSignsScreen
 import com.example.clear.ui.anker.AnkerType
 import com.example.clear.ui.anker.AnkerScreen
@@ -82,11 +79,8 @@ import com.example.clear.ui.anker.LetterReaderScreen
 import com.example.clear.ui.anker.LettersScreen
 import com.example.clear.ui.anker.QuoteEditorScreen
 import com.example.clear.ui.anker.QuotesScreen
-import com.example.clear.ui.checkin.ActiveIdeas
 import com.example.clear.ui.checkin.CategoryDetailScreen
-import com.example.clear.ui.checkin.IdeaDetailScreen
 import com.example.clear.ui.home.HomeScreen
-import com.example.clear.ui.checkin.IdeaRateScreen
 import com.example.clear.ui.checkin.CheckInFlowScreen
 import com.example.clear.ui.checkin.HistoryChartScreen
 import com.example.clear.ui.checkin.HistoryOverviewScreen
@@ -98,12 +92,10 @@ import com.example.clear.ui.checkin.Who5HubScreen
 import com.example.clear.ui.checkin.Who5TestScreen
 import com.example.clear.ui.checkin.WsasHubScreen
 import com.example.clear.ui.checkin.WsasTestScreen
-import com.example.clear.ui.checkin.IdeaEditorScreen
 import com.example.clear.ui.meditation.MeditationPlayerScreen
 import com.example.clear.ui.meditation.MeditationScreen
 import com.example.clear.ui.settings.AppearanceScreen
 import com.example.clear.ui.settings.ExtrasSettingsScreen
-import com.example.clear.ui.settings.TopicsSettingsScreen
 import com.example.clear.ui.settings.LanguageScreen
 import com.example.clear.ui.settings.CheckInReminderScreen
 import com.example.clear.ui.settings.EveningReminderScreen
@@ -112,14 +104,12 @@ import com.example.clear.ui.settings.Who5ReminderScreen
 import com.example.clear.ui.settings.WsasReminderScreen
 import com.example.clear.ui.settings.MeditationReminderScreen
 import com.example.clear.ui.settings.MyDataScreen
-import com.example.clear.ui.settings.FocusSettingsScreen
 import com.example.clear.ui.settings.ReminderSettingsScreen
 import com.example.clear.ui.settings.SettingsScreen
 import com.example.clear.ui.theme.ClearPrimary
 import com.example.clear.ui.theme.ClearSurfaceSoft
 import com.example.clear.ui.theme.ClearTextDark
 import com.example.clear.ui.theme.ClearTextSecondary
-import com.example.clear.watch.WatchSync
 
 // Eigene Route fuer die Notfallkarte-Bearbeitung, wenn sie aus dem Akut-Tab geoeffnet wird.
 // So bleibt der Akut-Tab in der Leiste markiert.
@@ -143,13 +133,6 @@ private const val CHECKIN_WHO5 = "checkin_who5"
 private const val CHECKIN_WHO5_TEST = "checkin_who5_test"
 private const val CHECKIN_WSAS = "checkin_wsas"
 private const val CHECKIN_WSAS_TEST = "checkin_wsas_test"
-// Idee im Reiter Ideen: Beschreibung und Bewertung (Routen bleiben stabil) (mode = "before" oder "after")
-private const val CHECKIN_IDEA = "checkin_idee/{ideaId}"
-private const val CHECKIN_IDEA_RATE = "checkin_idee_bewertung/{ideaId}/{mode}?variant={variant}"
-private fun ideaRoute(id: Long) = "checkin_idee/$id"
-private fun ideaRateRoute(id: Long, mode: String, variant: String? = null) =
-    "checkin_idee_bewertung/$id/$mode" + (variant?.let { "?variant=$it" } ?: "")
-
 fun Context.findActivity(): Activity? {
     var current = this
     while (current is ContextWrapper) {
@@ -161,21 +144,20 @@ fun Context.findActivity(): Activity? {
 
 // Auf diesen Seiten ist die untere Leiste ausgeblendet (ruhiger, Platz fuer Tastatur).
 private val routesWithoutBottomBar = setOf(
-    CheckInRoutes.FLOW, CheckInRoutes.EDITOR, CHECKIN_PHQ_TEST, CHECKIN_WHO5_TEST, CHECKIN_WSAS_TEST, AkutRoutes.THOUGHT_NEW,
+    CheckInRoutes.FLOW, CHECKIN_PHQ_TEST, CHECKIN_WHO5_TEST, CHECKIN_WSAS_TEST, AkutRoutes.THOUGHT_NEW,
     AnkerRoutes.QUOTE_EDITOR, AnkerRoutes.LETTER_EDITOR,
     AnkerRoutes.EVENING_EDIT,
-    ANKER_EMERGENCY_PERSON, ANKER_EMERGENCY_PLAN, CHECKIN_IDEA_RATE
+    ANKER_EMERGENCY_PERSON, ANKER_EMERGENCY_PLAN
 ) + akutView.singleViewPatterns + ankerView.singleViewPatterns
 
 private const val HOME_START = "home_start"
 
 /**
- * Die fuenf Reiter. Bereiche und Einstellungen liegen im Check-in-Reiter
+ * Die vier Reiter. Bereiche und Einstellungen liegen im Check-in-Reiter
  * (Karte "Bereiche" und Zahnrad oben rechts). Die Route "tab_home" bleibt stabil.
  */
 private enum class AppTab(val route: String, val icon: ImageVector) {
     Home("tab_home", Icons.Outlined.FavoriteBorder),
-    Ideen(IdeasRoutes.TAB, Icons.Outlined.Lightbulb),
     Meditieren(MainTab.Meditieren.route, MainTab.Meditieren.icon),
     Akut(MainTab.Akut.route, MainTab.Akut.icon),
     Anker(MainTab.Anker.route, MainTab.Anker.icon);
@@ -184,7 +166,6 @@ private enum class AppTab(val route: String, val icon: ImageVector) {
     val label: String
         get() = when (this) {
             Home -> tr("Check-in", "Check-in")
-            Ideen -> tr("Ideen", "Ideas")
             Meditieren -> MainTab.Meditieren.label
             Akut -> MainTab.Akut.label
             Anker -> MainTab.Anker.label
@@ -194,7 +175,6 @@ private enum class AppTab(val route: String, val icon: ImageVector) {
 // Startseite jedes Tabs. Wird fuer "erneut auf den Tab tippen" gebraucht.
 private fun AppTab.startRoute(): String = when (this) {
     AppTab.Home -> HOME_START
-    AppTab.Ideen -> IdeasRoutes.START
     AppTab.Meditieren -> MeditationRoutes.START
     AppTab.Akut -> AkutRoutes.START
     AppTab.Anker -> AnkerRoutes.START
@@ -218,34 +198,16 @@ fun ClearApp() {
     val destination = backStackEntry?.destination
     val currentRoute = destination?.route
 
-    // Laufende Ideen: Benachrichtigungen wiederherstellen. Kommt man aus einer Benachrichtigung,
-    // geht es direkt zur Beschreibung oder zur Bewertung "Wie fuehlst du dich jetzt?".
+    // Kommt man aus der Benachrichtigung des Wochenrueckblicks, geht es direkt dorthin.
     val appContext = LocalContext.current
     LaunchedEffect(Unit) {
         androidx.core.app.NotificationManagerCompat.from(appContext)
             .deleteNotificationChannel("experiments_running")
-        ExerciseNotifier.cancelLegacy(appContext)
-        ExerciseNotifier.sync(appContext)
-        WatchSync.update(appContext)
 
         val launchIntent = appContext.findActivity()?.intent
         if (launchIntent?.getStringExtra(MainActivity.EXTRA_OPEN) == MainActivity.OPEN_WEEKLY_REVIEW) {
             launchIntent.removeExtra(MainActivity.EXTRA_OPEN)
             navController.navigate(WEEKLY_REVIEW)
-        }
-        val ideaId = launchIntent?.getLongExtra(ExerciseNotifier.EXTRA_IDEA_ID, -1L) ?: -1L
-        if (launchIntent != null && ideaId > 0L) {
-            val action = launchIntent.getStringExtra(ExerciseNotifier.EXTRA_ACTION)
-            launchIntent.removeExtra(ExerciseNotifier.EXTRA_IDEA_ID)
-            launchIntent.removeExtra(ExerciseNotifier.EXTRA_ACTION)
-            navController.navigate(AppTab.Ideen.route) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
-            }
-            navController.navigate(ideaRoute(ideaId))
-            if (action == ExerciseNotifier.ACTION_END) {
-                navController.navigate(ideaRateRoute(ideaId, "after"))
-            }
         }
     }
 
@@ -450,15 +412,6 @@ fun ClearApp() {
                         )
                     }
                 }
-                composable(
-                    route = CheckInRoutes.EDITOR,
-                    arguments = listOf(
-                        navArgument("topicId") { type = NavType.LongType },
-                        navArgument("ideaId") { type = NavType.LongType }
-                    )
-                ) {
-                    IdeaEditorScreen(onClose = { navController.popBackStack() })
-                }
                 // Einstellungen, erreichbar ueber das Zahnrad auf der Startseite
                 composable(SettingsRoutes.START) {
                     SettingsScreen(
@@ -466,20 +419,12 @@ fun ClearApp() {
                         onOpenAppearance = { navController.navigate(SettingsRoutes.APPEARANCE) },
                         onOpenLanguage = { navController.navigate(SettingsRoutes.LANGUAGE) },
                         onOpenReminders = { navController.navigate(SettingsRoutes.REMINDERS) },
-                        onOpenFocus = { navController.navigate(SettingsRoutes.FOCUS) },
                         onOpenExtras = { navController.navigate(SettingsRoutes.EXTRAS) },
-                        onOpenTopics = { navController.navigate(SettingsRoutes.TOPICS) },
                         onOpenMyData = { navController.navigate(SettingsRoutes.MY_DATA) }
                     )
                 }
                 composable(SettingsRoutes.EXTRAS) {
                     ExtrasSettingsScreen(onBack = { navController.popBackStack() })
-                }
-                composable(SettingsRoutes.TOPICS) {
-                    TopicsSettingsScreen(onBack = { navController.popBackStack() })
-                }
-                composable(SettingsRoutes.FOCUS) {
-                    FocusSettingsScreen(onBack = { navController.popBackStack() })
                 }
                 composable(SettingsRoutes.APPEARANCE) {
                     AppearanceScreen(onBack = { navController.popBackStack() })
@@ -526,39 +471,6 @@ fun ClearApp() {
                 }
                 composable(SettingsRoutes.MY_DATA) {
                     MyDataScreen(onBack = { navController.popBackStack() })
-                }
-            }
-
-            // --- Ideen ---
-            navigation(startDestination = IdeasRoutes.START, route = AppTab.Ideen.route) {
-                composable(IdeasRoutes.START) {
-                    IdeasScreen(
-                        onOpenIdea = { id -> navController.navigate(ideaRoute(id)) },
-                        onEndIdea = { id -> navController.navigate(ideaRateRoute(id, "after")) }
-                    )
-                }
-                composable(
-                    route = CHECKIN_IDEA,
-                    arguments = listOf(navArgument("ideaId") { type = NavType.LongType })
-                ) { entry ->
-                    IdeaDetailScreen(
-                        onBack = { navController.popBackStack() },
-                        onStart = { id, variant -> navController.navigate(ideaRateRoute(id, "before", variant.name)) },
-                        onEnd = { id -> navController.navigate(ideaRateRoute(id, "after")) }
-                    )
-                }
-                composable(
-                    route = CHECKIN_IDEA_RATE,
-                    arguments = listOf(
-                        navArgument("ideaId") { type = NavType.LongType },
-                        navArgument("mode") { type = NavType.StringType },
-                        navArgument("variant") { type = NavType.StringType; nullable = true; defaultValue = null }
-                    )
-                ) {
-                    IdeaRateScreen(
-                        onBack = { navController.popBackStack() },
-                        onDone = { navController.popBackStack() }
-                    )
                 }
             }
 
@@ -654,16 +566,8 @@ fun ClearApp() {
                 composable(AnkerRoutes.START) {
                     AnkerScreen(
                         onOpenEvening = { navController.navigate(AnkerRoutes.EVENING) },
-                        onOpenIdeas = { navController.navigate(AnkerRoutes.IDEAS) },
                         onOpenEmergency = { navController.navigate(AnkerRoutes.EMERGENCY) },
                         onOpenType = { navController.navigate(AnkerRoutes.pick(it.id)) }
-                    )
-                }
-                composable(AnkerRoutes.IDEAS) {
-                    IdeasManageScreen(
-                        onBack = { navController.popBackStack() },
-                        onAdd = { topicId -> navController.navigate(CheckInRoutes.editor(topicId ?: -1L)) },
-                        onEdit = { ideaId -> navController.navigate(CheckInRoutes.editor(ideaId = ideaId)) }
                     )
                 }
                 composable(AnkerRoutes.EVENING) {

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.WbSunny
@@ -43,20 +42,18 @@ import com.example.clear.ui.theme.ClearSurfaceSoft
 import com.example.clear.ui.theme.ClearTextDark
 
 /**
- * Anker: Erfolge und gute Dinge, Ideen, Notfallkarte und die vier Inhalte Zitate, Bilder,
+ * Anker: Erfolge und gute Dinge, Notfallkarte und die vier Inhalte Zitate, Bilder,
  * Musik und Briefe. Alles passt auf eine Seite, ohne Scrollen. Die Emotions-Ansichten erreichst
  * du ueber den Akut-Tab.
  */
 @Composable
 fun AnkerScreen(
     onOpenEvening: () -> Unit,
-    onOpenIdeas: () -> Unit,
     onOpenEmergency: () -> Unit,
     onOpenType: (AnkerType) -> Unit
 ) {
     ClearScreen(title = tr("Anker", "Anchor")) {
         ClearNavCard(Icons.Outlined.WbSunny, tr("Erfolge und gute Dinge", "Successes and good things"), tr("Dein Abend-Archiv", "Your evening archive"), onOpenEvening)
-        ClearNavCard(Icons.Outlined.Lightbulb, tr("Ideen", "Ideas"), tr("Für deine Bereiche", "For your areas"), onOpenIdeas)
         ClearNavCard(Icons.Outlined.Phone, tr("Notfallkarte", "Emergency card"), tr("Person, Plan und Warnzeichen", "Contact, plan and warning signs"), onOpenEmergency)
         ClearNavCard(Icons.Outlined.FormatQuote, tr("Zitate", "Quotes"), tr("Gedanken, die dir helfen", "Thoughts that help you"), { onOpenType(AnkerType.Quotes) })
         ClearNavCard(Icons.Outlined.Image, tr("Bilder", "Images"), tr("Bilder, die dir Halt geben", "Images that give you support"), { onOpenType(AnkerType.Images) })

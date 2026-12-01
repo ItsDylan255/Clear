@@ -10,7 +10,6 @@ object AnkerRoutes {
     const val EVENING = "anker_abend"
     const val EVENING_EDIT = "anker_abend_edit/{entryId}"
     const val EVENING_REMINDER = "anker_abend_erinnerung"
-    const val IDEAS = "anker_ideen"
     const val PICK = "anker_wahl/{type}"
     const val QUOTES = "anker_quotes/{emotion}"
     const val QUOTE_EDITOR = "anker_quote_editor/{quoteId}/{emotion}"

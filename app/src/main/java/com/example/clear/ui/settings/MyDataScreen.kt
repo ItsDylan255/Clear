@@ -97,10 +97,10 @@ fun MyDataScreen(onBack: () -> Unit, viewModel: MyDataViewModel = viewModel()) {
             text = {
                 Text(
                     tr(
-                        "Alles wird dauerhaft von diesem Handy gelöscht: Check-ins, Fragebögen, Ideen, " +
+                        "Alles wird dauerhaft von diesem Handy gelöscht: Check-ins, Fragebögen, " +
                             "Zitate, Briefe, Bilder, Musik, Notfallkarte und Erinnerungen. " +
                             "Das lässt sich nicht rückgängig machen.",
-                        "Everything will be permanently deleted from this phone: check-ins, questionnaires, ideas, " +
+                        "Everything will be permanently deleted from this phone: check-ins, questionnaires, " +
                             "quotes, letters, images, music, emergency card and reminders. " +
                             "This can't be undone."
                     )

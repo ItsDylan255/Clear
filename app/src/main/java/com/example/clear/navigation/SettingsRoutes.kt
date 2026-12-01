@@ -9,7 +9,6 @@ object SettingsRoutes {
     const val QUOTE_REMINDERS = "einstellungen_zitat_erinnerungen"
     const val MY_DATA = "einstellungen_meine_daten"
     const val EXTRAS = "einstellungen_extras"
-    const val TOPICS = "einstellungen_themen"
 
 
     const val MEDITATION_REMINDER = "einstellungen_meditation_erinnerung"
@@ -17,8 +16,6 @@ object SettingsRoutes {
     const val CHECKIN_REMINDER = "einstellungen_checkin_erinnerung"
 
     const val WEEKLY_REVIEW_REMINDER = "einstellungen_wochenrueckblick_erinnerung"
-
-    const val FOCUS = "einstellungen_nicht_stoeren"
 
     const val EVENING_REMINDER = "einstellungen_abend_erinnerung"
 

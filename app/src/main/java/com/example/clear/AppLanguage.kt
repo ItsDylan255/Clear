@@ -7,7 +7,6 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
-import com.example.clear.watch.WatchSync
 import java.util.Locale
 
 /** Sprache der App. System = wie das Handy (Deutsch auf deutschen Handys, sonst Englisch). */
@@ -68,7 +67,6 @@ object AppLanguage {
         init(activity)
         // Ab Android 13 baut das System den Bildschirm selbst neu auf, wenn sich die Sprache aendert
         if (Build.VERSION.SDK_INT < 33 && wasEnglish != isEnglish) activity.recreate()
-        WatchSync.update(activity)
     }
 
     /** Zurueck zur Sprache des Handys (beim Loeschen aller Daten). */

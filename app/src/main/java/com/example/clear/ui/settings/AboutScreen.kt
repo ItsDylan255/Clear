@@ -50,20 +50,6 @@ fun AboutScreen(onBack: () -> Unit) {
                 ),
                 style = MaterialTheme.typography.bodyLarge
             )
-            Text(
-                tr(
-                    "Nutzt du Clear auf einer Wear-OS-Uhr, bekommt die Uhr nur die Titel laufender " +
-                        "Ideen, die Zeit deines letzten Check-ins und die eingestellte Sprache. Das geht " +
-                        "meist direkt per Bluetooth. Ist die Uhr nur per WLAN oder Mobilfunk verbunden, " +
-                        "leitet Google diese Daten verschlüsselt weiter.",
-                    "If you use Clear on a Wear OS watch, the watch only receives the titles of running " +
-                        "ideas, the time of your last check-in and your language setting. This usually " +
-                        "goes directly over Bluetooth. If the watch is only connected via Wi-Fi or mobile " +
-                        "data, Google relays this data encrypted."
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         ClearCard {

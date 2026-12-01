@@ -22,13 +22,6 @@ fun levelName(level: CategoryLevel): String = when (level) {
     CategoryLevel.High -> tr("Hoch", "High")
 }
 
-/** Zustandstext, der zum Level passt (gleich wie im Ideen-Editor). */
-fun levelPhrase(level: CategoryLevel): String = when (level) {
-    CategoryLevel.Low -> tr("Wenn es dir stark beeinträchtigt geht", "When you are severely affected")
-    CategoryLevel.Medium -> tr("Wenn es sinkt", "When it is sinking")
-    CategoryLevel.High -> tr("Wenn es dir normal geht", "When you are doing normally")
-}
-
 fun formatAverage(value: Double): String = String.format(AppLanguage.locale, "%.1f", value)
 
 /** Kurze Zeile auf der Bereichs-Karte. null = noch kein Wert in den letzten 14 Tagen. */

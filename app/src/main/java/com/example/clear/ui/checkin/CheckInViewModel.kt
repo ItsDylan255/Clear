@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.example.clear.data.ClearDatabase
 import com.example.clear.model.CheckInCategory
-import com.example.clear.watch.WatchSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -130,7 +129,6 @@ class CheckInViewModel(application: Application, handle: SavedStateHandle) : And
                 facts = _state.value.facts.takeIf { 2 in parts }
             )
             EarlyWarningStore.evaluate(getApplication())
-            WatchSync.update(getApplication<Application>())
             onDone()
         }
     }

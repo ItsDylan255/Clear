@@ -67,7 +67,6 @@ dependencies {
     implementation("com.google.guava:guava:33.4.8-android")
 
     // Companion-App auf der Uhr (Wear OS): Stand senden, Nachrichten empfangen
-    implementation("com.google.android.gms:play-services-wearable:18.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
     testImplementation(libs.junit)

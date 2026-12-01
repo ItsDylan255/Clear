@@ -24,5 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Clear"
 include(":app")
-include(":wear")
  

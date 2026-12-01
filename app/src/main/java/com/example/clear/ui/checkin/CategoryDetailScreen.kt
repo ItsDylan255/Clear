@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.clear.data.IdeaLevel
 import com.example.clear.domain.CategoryLevel
 import com.example.clear.model.CheckInCategory
 import com.example.clear.tr
@@ -43,15 +42,3 @@ fun CategoryDetailScreen(
     }
 }
 
-/** Level der Kategorie -> passende Stufe fuer persoenliche Ideen. Ohne Wert: normal. */
-internal fun CategoryLevel?.toIdeaLevel(): IdeaLevel = when (this) {
-    CategoryLevel.Low -> IdeaLevel.Severe
-    CategoryLevel.Medium -> IdeaLevel.Sinking
-    CategoryLevel.High, null -> IdeaLevel.Normal
-}
-
-internal fun ideaLevelPhrase(level: IdeaLevel): String = when (level) {
-    IdeaLevel.Normal -> levelPhrase(CategoryLevel.High)
-    IdeaLevel.Sinking -> levelPhrase(CategoryLevel.Medium)
-    IdeaLevel.Severe -> levelPhrase(CategoryLevel.Low)
-}

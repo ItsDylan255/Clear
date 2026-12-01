@@ -8,24 +8,6 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface PersonalIdeaDao {
-    @Query("SELECT * FROM personal_ideas ORDER BY title COLLATE NOCASE ASC, id ASC")
-    fun observeAll(): Flow<List<PersonalIdea>>
-
-    @Query("SELECT * FROM personal_ideas WHERE id = :id")
-    suspend fun getById(id: Long): PersonalIdea?
-
-    @Insert
-    suspend fun insert(idea: PersonalIdea): Long
-
-    @Update
-    suspend fun update(idea: PersonalIdea)
-
-    @Delete
-    suspend fun delete(idea: PersonalIdea)
-}
-
-@Dao
 interface CheckInDao {
     @Insert
     suspend fun insert(entry: CheckInEntry): Long

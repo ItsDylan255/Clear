@@ -7,37 +7,6 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.ZoneId
 
-class PersonalIdeaRepository(private val dao: PersonalIdeaDao) {
-    fun observeAll(): Flow<List<PersonalIdea>> = dao.observeAll()
-    suspend fun get(id: Long): PersonalIdea? = dao.getById(id)
-    suspend fun add(idea: PersonalIdea) = dao.insert(idea)
-    suspend fun update(idea: PersonalIdea) = dao.update(idea)
-    suspend fun delete(idea: PersonalIdea) = dao.delete(idea)
-}
-
-/** Eigene Themen fuer Ideen: anlegen, umbenennen, loeschen. */
-class IdeaTopicRepository(private val dao: IdeaTopicDao) {
-    fun observeAll(): Flow<List<IdeaTopic>> = dao.observeAll()
-
-    /** Legt ein Thema an und gibt seine id zurueck, oder null bei leerem Namen. */
-    suspend fun add(name: String): Long? {
-        val clean = name.trim()
-        if (clean.isEmpty()) return null
-        return dao.insert(IdeaTopic(name = clean, createdAt = System.currentTimeMillis()))
-    }
-
-    suspend fun rename(topic: IdeaTopic, name: String) {
-        val clean = name.trim()
-        if (clean.isNotEmpty()) dao.update(topic.copy(name = clean))
-    }
-
-    /** Loescht ein Thema. Seine Ideen wandern nach `moveTo` (null = "Ohne Thema"). */
-    suspend fun delete(topic: IdeaTopic, moveTo: Long?) {
-        dao.moveIdeas(topic.id, moveTo)
-        dao.delete(topic)
-    }
-}
-
 class CheckInRepository(private val dao: CheckInDao) {
     /** Der heutige Check-in (lokales Datum), oder null. Gibt es mehrere, der neueste. */
     suspend fun getToday(): CheckInEntry? {

@@ -259,3 +259,27 @@ val MIGRATION_20_21 = object : Migration(20, 21) {
         db.execSQL("ALTER TABLE `exercise_sessions` ADD COLUMN `variant` TEXT")
     }
 }
+
+/**
+ * Version 21 -> 22: Das Ideen-Feature entfaellt komplett. Ideen und Themen werden geloescht,
+ * ebenso die Durchlaeufe von Ideen. Die Durchlaeufe der Akut-Uebungen bleiben, nur ohne die
+ * Spalte `variant` (gab es nur fuer Ideen).
+ */
+val MIGRATION_21_22 = object : Migration(21, 22) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `personal_ideas`")
+        db.execSQL("DROP TABLE IF EXISTS `idea_topics`")
+        db.execSQL("DELETE FROM `exercise_sessions` WHERE substr(`exerciseId`, 1, 5) = 'idea_'")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `exercise_sessions_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`exerciseId` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `moodBefore` INTEGER NOT NULL, " +
+                "`endedAt` INTEGER, `moodAfter` INTEGER)"
+        )
+        db.execSQL(
+            "INSERT INTO `exercise_sessions_new` (`id`, `exerciseId`, `startedAt`, `moodBefore`, `endedAt`, `moodAfter`) " +
+                "SELECT `id`, `exerciseId`, `startedAt`, `moodBefore`, `endedAt`, `moodAfter` FROM `exercise_sessions`"
+        )
+        db.execSQL("DROP TABLE `exercise_sessions`")
+        db.execSQL("ALTER TABLE `exercise_sessions_new` RENAME TO `exercise_sessions`")
+    }
+}
