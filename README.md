@@ -128,6 +128,6 @@ Every text lives in the code in both languages, for example `tr("Beenden", "End"
 
 ## Status
 
-Clear is an early version (1.2.0). Feedback and ideas are welcome in the [issues](https://github.com/ItsDylan255/Clear/issues).
+Clear is an early version (1.3.0). Feedback and ideas are welcome in the [issues](https://github.com/ItsDylan255/Clear/issues).
 
 The screenshots show sample data.
