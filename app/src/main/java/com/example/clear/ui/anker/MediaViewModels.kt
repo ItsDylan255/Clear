@@ -1,7 +1,8 @@
 package com.example.clear.ui.anker
 
+import com.example.clear.navigation.AnkerRoutes
+
 import android.app.Application
-import android.media.MediaPlayer
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -14,7 +15,8 @@ import com.example.clear.data.Quote
 import com.example.clear.data.ReminderPoolEntry
 import com.example.clear.data.ReminderSettings
 import com.example.clear.model.EmotionTag
-import com.example.clear.model.MusicMode
+import com.example.clear.playback.MusicPlayer
+import com.example.clear.playback.MusicPlayerState
 import com.example.clear.model.Situations
 import com.example.clear.reminder.ReminderScheduler
 import com.example.clear.tr
@@ -33,7 +35,7 @@ import kotlinx.coroutines.launch
 class ImagesViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     private val context: Application get() = getApplication()
     private val dao = ClearDatabase.getInstance(app).imageDao()
-    private val emotion: String? = handle.get<String>("emotion")
+    private val emotion: String? = handle.get<String>("emotion")?.takeIf { it != AnkerRoutes.ALL }
 
     /** Name der gewaehlten Emotion fuer die Ueberschrift. */
     val emotionName: String? = Situations.fromId(emotion)?.name
@@ -85,20 +87,14 @@ class ImageViewerViewModel(app: Application, handle: SavedStateHandle) : Android
 
 // ---------- Musik ----------
 
-data class PlaybackState(
-    val trackId: Long? = null,
-    val isPlaying: Boolean = false,
-    val message: String? = null
-)
-
 /**
- * Einfache Wiedergabe mit dem eingebauten MediaPlayer.
- * Sie laeuft nur, solange die Musik-Seite offen ist. Hintergrund-Wiedergabe folgt spaeter.
+ * Liste der eigenen Musik. Die Wiedergabe laeuft ueber [MusicPlayer] (Hintergrunddienst mit
+ * Mediaplayer in der Benachrichtigungsleiste), damit sie beim Verlassen der Seite weiterlaeuft.
  */
 class MusicViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     private val context: Application get() = getApplication()
     private val dao = ClearDatabase.getInstance(app).musicDao()
-    private val emotion: String? = handle.get<String>("emotion")
+    private val emotion: String? = handle.get<String>("emotion")?.takeIf { it != AnkerRoutes.ALL }
 
     /** Name der gewaehlten Emotion fuer die Ueberschrift. */
     val emotionName: String? = Situations.fromId(emotion)?.name
@@ -108,106 +104,46 @@ class MusicViewModel(app: Application, handle: SavedStateHandle) : AndroidViewMo
         .map { list -> list.filter { EmotionTag.matches(it.emotionTags, emotion) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val _playback = MutableStateFlow(PlaybackState())
-    val playback: StateFlow<PlaybackState> = _playback.asStateFlow()
+    val playback: StateFlow<MusicPlayerState> = MusicPlayer.state
 
-    private var player: MediaPlayer? = null
-    private var prepared = false
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
 
-    fun addTrack(uri: Uri, mode: MusicMode) {
+    fun addTrack(uri: Uri) {
         viewModelScope.launch {
             val fileName = FileStore.import(context, uri, FileStore.MUSIC)
             if (fileName == null) {
-                _playback.update { it.copy(message = tr(
+                _message.value = tr(
                     "Die Musik konnte nicht gespeichert werden.",
                     "The music could not be saved."
-                )) }
+                )
             } else {
                 val title = FileStore.displayName(context, uri)?.substringBeforeLast('.') ?: tr("Musik", "Music")
                 dao.insert(
                     MusicTrack(
                         fileName = fileName, title = title, createdAt = System.currentTimeMillis(),
-                        emotionTags = EmotionTag.forNewEntry(emotion), moodGoals = mode.id
+                        emotionTags = EmotionTag.forNewEntry(emotion)
                     )
                 )
-                _playback.update { it.copy(message = null) }
+                _message.value = null
             }
         }
     }
 
     fun togglePlay(track: MusicTrack) {
-        val current = player
-        if (current != null && _playback.value.trackId == track.id) {
-            if (!prepared) return   // laedt noch
-            if (_playback.value.isPlaying) {
-                current.pause()
-                _playback.update { it.copy(isPlaying = false) }
-            } else {
-                current.start()
-                _playback.update { it.copy(isPlaying = true) }
-            }
-            return
-        }
-        stopPlayback()
-        val file = FileStore.file(context, FileStore.MUSIC, track.fileName)
-        if (!file.exists()) {
-            _playback.value = PlaybackState(message = tr(
-                "Diese Datei wurde nicht gefunden. Du kannst den Eintrag löschen.",
-                "This file was not found. You can delete the entry."
-            ))
-            return
-        }
-        try {
-            val mp = MediaPlayer()
-            mp.setDataSource(file.absolutePath)
-            mp.setOnPreparedListener {
-                prepared = true
-                it.start()
-                _playback.value = PlaybackState(trackId = track.id, isPlaying = true)
-            }
-            mp.setOnCompletionListener { stopPlayback() }
-            mp.setOnErrorListener { _, _, _ ->
-                stopPlayback()
-                _playback.value = PlaybackState(message = tr(
-                    "Die Datei konnte nicht abgespielt werden.",
-                    "The file could not be played."
-                ))
-                true
-            }
-            player = mp
-            _playback.value = PlaybackState(trackId = track.id, isPlaying = false)
-            mp.prepareAsync()
-        } catch (e: Exception) {
-            stopPlayback()
-            _playback.value = PlaybackState(message = tr(
-                "Die Datei konnte nicht abgespielt werden.",
-                "The file could not be played."
-            ))
+        if (MusicPlayer.state.value.trackId == track.id) {
+            MusicPlayer.togglePause()
+        } else {
+            MusicPlayer.play(context, track, tracks.value ?: listOf(track))
         }
     }
 
     fun delete(track: MusicTrack) {
-        if (_playback.value.trackId == track.id) stopPlayback()
+        if (MusicPlayer.state.value.trackId == track.id) MusicPlayer.stop()
         viewModelScope.launch {
             FileStore.delete(context, FileStore.MUSIC, track.fileName)
             dao.delete(track)
         }
-    }
-
-    fun updateMode(track: MusicTrack, mode: MusicMode) {
-        viewModelScope.launch { dao.updateMoodGoals(track.id, mode.id) }
-    }
-
-    private fun stopPlayback() {
-        player?.release()
-        player = null
-        prepared = false
-        _playback.value = PlaybackState()
-    }
-
-    override fun onCleared() {
-        player?.release()
-        player = null
     }
 }
 

@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.example.clear.data.ThemeMode
+import com.example.clear.data.AnkerPreferences
 import com.example.clear.data.ThemePreferences
 import com.example.clear.navigation.ClearApp
 import com.example.clear.ui.theme.ClearTheme
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AppLanguage.init(this)
         ThemePreferences.init(this)
+        AnkerPreferences.init(this)
         EarlyWarningStore.init(this)
         setContent {
             val mode by ThemePreferences.mode.collectAsState()

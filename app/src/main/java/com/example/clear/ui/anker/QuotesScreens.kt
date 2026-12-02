@@ -98,7 +98,7 @@ fun QuotesScreen(
             message = tr(
                 "Dieses Zitat wird dauerhaft gelöscht.",
                 "This quote will be deleted permanently."
-            ) + deleteNote(quote.emotionTags),
+            ),
             onConfirm = { viewModel.delete(quote); toDelete = null },
             onDismiss = { toDelete = null }
         )

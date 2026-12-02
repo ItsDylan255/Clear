@@ -30,7 +30,7 @@ import com.example.clear.ui.theme.ClearSpacing
 
 /**
  * Notfallkarte zum Ansehen. Die festen Nummern funktionieren immer. Deine persoenlichen Angaben
- * (Notfallperson, Plan, Warnzeichen) erscheinen hier, sobald du sie im Anker-Tab eingetragen hast.
+ * (Notfallperson, Plan, Warnzeichen) erscheinen hier, sobald du sie in den Einstellungen eingetragen hast.
  * Hier kannst du nichts aendern. "Anrufen" oeffnet nur die Telefon-App.
  */
 @Composable

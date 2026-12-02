@@ -220,7 +220,6 @@ fun ImageViewScreen(onBack: () -> Unit, viewModel: AnkerItemViewModel = viewMode
 fun TrackViewScreen(onBack: () -> Unit, viewModel: AnkerItemViewModel = viewModel()) {
     val list by viewModel.tracks.collectAsState()
     val player by MusicPlayer.state.collectAsState()
-    val minutes by MusicChoice.timerMinutes.collectAsState()
     val context = LocalContext.current
     PagedViewer(onBack, list, viewModel.startIndex) { t ->
         val isCurrent = player.trackId == t.id
@@ -243,7 +242,7 @@ fun TrackViewScreen(onBack: () -> Unit, viewModel: AnkerItemViewModel = viewMode
                 FilledIconButton(
                     onClick = {
                         if (isCurrent) MusicPlayer.togglePause()
-                        else MusicPlayer.play(context, t, minutes.takeIf { it > 0 })
+                        else MusicPlayer.play(context, t, list.orEmpty())
                     },
                     modifier = Modifier.size(64.dp)
                 ) {
@@ -270,8 +269,6 @@ fun TrackViewScreen(onBack: () -> Unit, viewModel: AnkerItemViewModel = viewMode
                     textAlign = TextAlign.Center
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            TimerMenuButton()
         }
     }
 }

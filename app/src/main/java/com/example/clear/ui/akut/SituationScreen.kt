@@ -35,7 +35,6 @@ fun SituationScreen(
     situation: Situation,
     onBack: () -> Unit,
     onOpenExercise: (Exercise) -> Unit,
-    onOpenAnker: () -> Unit,
     onOpenEmergency: () -> Unit
 ) {
     ClearDetailScreen(title = situation.name, onBack = onBack, bottomBar = { EmergencyCardBar(onOpenEmergency) }) {
@@ -47,23 +46,6 @@ fun SituationScreen(
         situation.hint?.let { hint ->
             ClearCard(containerColor = ClearNoticeSoft) {
                 Text(hint, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-
-        // Ein einziges Feld zu den persoenlichen Inhalten (Zitate, Bilder, Musik, Briefe)
-        ClearCard(onClick = onOpenAnker, containerColor = ClearSurfaceSoft) {
-            Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ClearSpacing.medium)
-            ) {
-                Icon(Icons.Outlined.FavoriteBorder, contentDescription = null)
-                Text(
-                    tr("Anker für dieses Gefühl", "Anchor for this feeling"),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
         }
 

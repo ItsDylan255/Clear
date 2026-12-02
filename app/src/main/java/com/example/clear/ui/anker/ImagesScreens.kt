@@ -101,7 +101,7 @@ fun ImagesScreen(
             message = tr(
                 "Das Bild wird aus Clear entfernt. Dein Original bleibt unberührt.",
                 "The image will be removed from Clear. Your original stays untouched."
-            ) + deleteNote(image.emotionTags),
+            ),
             onConfirm = { viewModel.delete(image); toDelete = null },
             onDismiss = { toDelete = null }
         )

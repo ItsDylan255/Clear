@@ -110,7 +110,7 @@ fun LetterReaderScreen(
             message = tr(
                 "„${letter.title}“ wird dauerhaft gelöscht.",
                 "“${letter.title}” will be deleted permanently."
-            ) + deleteNote(letter.emotionTags),
+            ),
             onConfirm = {
                 confirmDelete = false
                 viewModel.delete(letter, onDone = onBack)

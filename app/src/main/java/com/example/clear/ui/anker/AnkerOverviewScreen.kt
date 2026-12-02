@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,22 +18,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,98 +45,104 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.clear.AppLanguage
 import coil.compose.AsyncImage
 import com.example.clear.data.AnchorImage
+import com.example.clear.data.AnkerSection
+import com.example.clear.data.EveningEntry
 import com.example.clear.data.FileStore
 import com.example.clear.data.Letter
 import com.example.clear.data.MusicTrack
 import com.example.clear.data.Quote
-import com.example.clear.model.MusicMode
-import com.example.clear.model.Situation
 import com.example.clear.playback.MusicPlayer
 import com.example.clear.tr
 import com.example.clear.ui.theme.ClearCard as ClearCardColor
 import com.example.clear.ui.theme.ClearSpacing
 import com.example.clear.ui.theme.ClearTextDark
-import java.text.DateFormat
-import java.util.Date
 
-// Hoehenanteile der Bereiche, von oben nach unten: Musik, Bilder, Zitate, Briefe.
-// Fehlt ein Typ, bleibt sein Platz frei (die anderen behalten ihre Groesse).
-private const val W_MUSIC = 1.8f
-private const val W_IMAGE = 1.4f
-private const val W_QUOTE = 1.0f
-private const val W_LETTER = 0.8f
-
-private fun formatDate(timestamp: Long): String =
-    DateFormat.getDateInstance(DateFormat.MEDIUM, AppLanguage.locale).format(Date(timestamp))
+// Hoehe der Bereiche. Die Seite scrollt, damit alles gross genug bleibt.
+// Die Reihenfolge stellt man in den Einstellungen ein.
+private fun AnkerSection.height(): Dp = when (this) {
+    AnkerSection.Music -> 120.dp
+    AnkerSection.Images -> 360.dp
+    AnkerSection.Quotes -> 120.dp
+    AnkerSection.Letters -> 160.dp
+    AnkerSection.Successes -> 120.dp
+    AnkerSection.GoodThings -> 120.dp
+}
 
 /**
- * Ruhige Ansicht der persoenlichen Inhalte zu einer Emotion. Kein Scrollen: jeder vorhandene
- * Inhaltstyp zeigt ein Element als Vorschau, per Wischen wechselt man zum naechsten.
- * Bei Musik waehlt man zwischen "Gefuehle zulassen" und "Stimmung veraendern" und stellt den
- * Timer. Hinzufuegen, Bearbeiten und Loeschen gibt es hier nicht.
+ * Startseite des Anker-Tabs: ruhige Ansicht aller persoenlichen Inhalte. Die Seite scrollt, jeder
+ * sichtbare Bereich zeigt ein Element als Vorschau, per Wischen wechselt man zum naechsten.
+ * Welche Bereiche in welcher Reihenfolge erscheinen, stellt man in den Einstellungen ein.
+ * Hinzufuegen, Bearbeiten und Loeschen erreicht man ueber das Symbol oben rechts.
  * Die Oeffnen-Rueckrufe bekommen die Reihenfolge aller Elemente mit (zum Wischen in der Einzelansicht).
  */
 @Composable
-fun EmotionAnkerScreen(
-    situation: Situation,
-    onBack: () -> Unit,
+fun AnkerScreen(
+    onManage: () -> Unit,
     onOpenQuote: (Long, List<Long>) -> Unit,
     onOpenImage: (Long, List<Long>) -> Unit,
     onOpenTrack: (Long, List<Long>) -> Unit,
     onOpenLetter: (Long, List<Long>) -> Unit,
-    viewModel: EmotionAnkerViewModel = viewModel()
+    viewModel: AnkerOverviewViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val content = state
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = ClearSpacing.large, end = 8.dp, top = ClearSpacing.medium),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück", "Back"))
+            Text(
+                tr("Anker", "Anchor"),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onManage) {
+                Icon(Icons.Outlined.Edit, contentDescription = tr("Anker bearbeiten", "Edit anchor"))
             }
         }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = ClearSpacing.large)
-                .padding(bottom = ClearSpacing.medium),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(top = ClearSpacing.small, bottom = ClearSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(situation.name, style = MaterialTheme.typography.headlineMedium)
-            if (content != null) {
-                if (content.isEmpty) {
-                    Text(
-                        tr(
-                            "Hier ist noch nichts gespeichert.",
-                            "Nothing saved here yet."
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    var missing = 0f
-                    if (content.tracks.isNotEmpty()) {
-                        MusicSection(content.tracks, Modifier.weight(W_MUSIC), onOpenTrack)
-                    } else missing += W_MUSIC
-                    if (content.images.isNotEmpty()) {
-                        ImagePreview(content.images, Modifier.weight(W_IMAGE), onOpenImage)
-                    } else missing += W_IMAGE
-                    if (content.quotes.isNotEmpty()) {
-                        QuotePreview(content.quotes, Modifier.weight(W_QUOTE), onOpenQuote)
-                    } else missing += W_QUOTE
-                    if (content.letters.isNotEmpty()) {
-                        LetterPreview(content.letters, Modifier.weight(W_LETTER), onOpenLetter)
-                    } else missing += W_LETTER
-                    if (missing > 0f) Spacer(Modifier.weight(missing))
+            val current = state ?: return@Column
+            val sections = current.filledSections
+            if (sections.isEmpty()) {
+                Text(
+                    tr(
+                        "Hier ist noch nichts zu sehen. Tippe oben rechts auf das Stift-Symbol, um Zitate, Bilder, Musik oder Briefe hinzuzufügen. In den Einstellungen legst du fest, welche Bereiche hier erscheinen.",
+                        "Nothing to show here yet. Tap the pencil icon at the top right to add quotes, images, music or letters. In the settings you choose which sections appear here."
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                val c = current.content
+                sections.forEach { section ->
+                    val m = Modifier.height(section.height())
+                    when (section) {
+                        AnkerSection.Music -> MusicSection(c.tracks, m, onOpenTrack)
+                        AnkerSection.Images -> ImagePreview(c.images, m, onOpenImage)
+                        AnkerSection.Quotes -> QuotePreview(c.quotes, m, onOpenQuote)
+                        AnkerSection.Letters -> LetterPreview(c.letters, m, onOpenLetter)
+                        AnkerSection.Successes -> EveningPreview(
+                            Icons.Outlined.EmojiEvents, tr("Erfolge", "Successes"), c.successes, m
+                        )
+                        AnkerSection.GoodThings -> EveningPreview(
+                            Icons.Outlined.WbSunny, tr("Gute Dinge", "Good things"), c.goodThings, m
+                        )
+                    }
                 }
             }
         }
@@ -204,111 +213,73 @@ private fun <T> PreviewSection(
     }
 }
 
-/** Musik: Wahl "Gefuehle zulassen" / "Stimmung veraendern", Timer und wischbare Titel. */
+/** Musik: wischbare Titel mit Abspielen/Pause. Die Wiedergabe laeuft im Hintergrund weiter. */
 @Composable
 private fun MusicSection(
-    all: List<MusicTrack>,
+    tracks: List<MusicTrack>,
     modifier: Modifier,
     onOpen: (Long, List<Long>) -> Unit
 ) {
     val context = LocalContext.current
     val player by MusicPlayer.state.collectAsState()
-    val mode by MusicChoice.mode.collectAsState()
-    val minutes by MusicChoice.timerMinutes.collectAsState()
-
-    // Titel ohne gewaehlte Art gelten fuer beide Wege
-    val tracks = all.filter { track ->
-        val trackMode = MusicMode.parse(track.moodGoals)
-        trackMode == null || trackMode == mode
-    }
-    val pager = rememberPagerState(pageCount = { tracks.size })
-    LaunchedEffect(mode) {
-        if (tracks.isNotEmpty()) pager.scrollToPage(0)
-    }
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = ClearCardColor, contentColor = ClearTextDark)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+    PreviewSection(Icons.Outlined.MusicNote, tr("Musik", "Music"), tracks, modifier) { track ->
+        val isCurrent = player.trackId == track.id
+        val isPlaying = isCurrent && player.isPlaying
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            SectionHeader(
-                Icons.Outlined.MusicNote, tr("Musik", "Music"),
-                if (tracks.size > 1) tr(
-                    "${pager.currentPage + 1} von ${tracks.size}",
-                    "${pager.currentPage + 1} of ${tracks.size}"
-                ) else null
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            IconButton(
+                onClick = {
+                    if (isCurrent) MusicPlayer.togglePause()
+                    else MusicPlayer.play(context, track, tracks)
+                }
             ) {
-                MusicMode.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == mode,
-                        onClick = { MusicChoice.mode.value = option },
-                        label = {
-                            Text(
-                                option.shortTitle,
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-            if (tracks.isEmpty()) {
-                Text(
-                    tr("Keine Musik für diese Auswahl.", "No music for this selection."),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(
+                    if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription =
+                        if (isPlaying) tr("Pause: ${track.title}", "Pause: ${track.title}") else tr("Abspielen: ${track.title}", "Play: ${track.title}")
                 )
-            } else {
-                HorizontalPager(
-                    state = pager,
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    pageSpacing = 12.dp
-                ) { index ->
-                    val track = tracks[index]
-                    val isCurrent = player.trackId == track.id
-                    val isPlaying = isCurrent && player.isPlaying
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        IconButton(
-                            onClick = {
-                                if (isCurrent) MusicPlayer.togglePause()
-                                else MusicPlayer.play(context, track, minutes.takeIf { it > 0 })
-                            }
-                        ) {
-                            Icon(
-                                if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                contentDescription =
-                                    if (isPlaying) tr("Pause: ${track.title}", "Pause: ${track.title}") else tr("Abspielen: ${track.title}", "Play: ${track.title}")
-                            )
-                        }
-                        Text(
-                            track.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable(onClickLabel = tr("Öffnen", "Open")) {
-                                    onOpen(track.id, tracks.map { it.id })
-                                }
-                        )
-                        TimerMenuButton()
+            }
+            Text(
+                track.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClickLabel = tr("Öffnen", "Open")) {
+                        onOpen(track.id, tracks.map { it.id })
                     }
-                }
+            )
+        }
+    }
+}
+
+/** Erfolge oder gute Dinge aus dem Abend-Archiv: Text und bei guten Dingen der Grund. */
+@Composable
+private fun EveningPreview(icon: ImageVector, label: String, entries: List<EveningEntry>, modifier: Modifier) {
+    PreviewSection(icon, label, entries, modifier) { entry ->
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Top
+        ) {
+            val reason = entry.reason
+            Text(
+                entry.text,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = if (reason.isNullOrBlank()) 2 else 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!reason.isNullOrBlank()) {
+                Text(
+                    reason,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -330,7 +301,7 @@ private fun QuotePreview(quotes: List<Quote>, modifier: Modifier, onOpen: (Long,
                 .toInt().coerceAtLeast(1)
             Column(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Top
             ) {
                 Text(
                     quote.text,
@@ -386,7 +357,7 @@ private fun LetterPreview(letters: List<Letter>, modifier: Modifier, onOpen: (Lo
             modifier = Modifier.fillMaxSize().clickable(onClickLabel = tr("Öffnen", "Open")) {
                 onOpen(letter.id, letters.map { it.id })
             },
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
             Text(
                 letter.title,
@@ -394,11 +365,15 @@ private fun LetterPreview(letters: List<Letter>, modifier: Modifier, onOpen: (Lo
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                formatDate(letter.createdAt),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (letter.text.isNotBlank()) {
+                Text(
+                    letter.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
         }
     }
 }

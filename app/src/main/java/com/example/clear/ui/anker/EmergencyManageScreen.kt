@@ -23,7 +23,7 @@ import com.example.clear.ui.components.ClearDetailScreen
 import com.example.clear.ui.theme.ClearSpacing
 
 /**
- * Notfallkarte im Anker-Tab: Hier traegst du Notfallperson, Notfallplan und Warnzeichen ein und
+ * Notfallkarte in den Einstellungen: Hier traegst du Notfallperson, Notfallplan und Warnzeichen ein und
  * aenderst sie. Im Akut-Tab wird die Notfallkarte nur angezeigt.
  */
 @Composable

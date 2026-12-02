@@ -14,11 +14,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Anchor
 import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +36,7 @@ import com.example.clear.ui.components.ClearCard
 import com.example.clear.ui.components.ClearDetailScreen
 import com.example.clear.ui.theme.ClearSpacing
 
-/** Einstellungen: Darstellung, Sprache, Erinnerungen, Nicht stoeren, Daten. */
+/** Einstellungen: Darstellung, Sprache, Erinnerungen, Extras, Anker, Notfallkarte, Daten. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -42,6 +44,8 @@ fun SettingsScreen(
     onOpenLanguage: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenExtras: () -> Unit,
+    onOpenAnker: () -> Unit,
+    onOpenEmergency: () -> Unit,
     onOpenMyData: () -> Unit
 ) {
     ClearDetailScreen(title = tr("Einstellungen", "Settings"), onBack = onBack) {
@@ -59,6 +63,10 @@ fun SettingsScreen(
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingsRow(Icons.Outlined.Label, tr("Extras", "Extras"), tr("Eigene Chips im Check-in", "Your own chips in the check-in"), onOpenExtras)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            SettingsRow(Icons.Outlined.Anchor, tr("Anker", "Anchor"), tr("Reihenfolge und sichtbare Bereiche", "Order and visible sections"), onOpenAnker)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            SettingsRow(Icons.Outlined.Phone, tr("Notfallkarte", "Emergency card"), tr("Person, Plan und Warnzeichen", "Contact, plan and warning signs"), onOpenEmergency)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingsRow(Icons.Outlined.Lock, tr("Meine Daten", "My data"), tr("Verwalten und vollständig löschen", "Manage and delete completely"), onOpenMyData)
         }

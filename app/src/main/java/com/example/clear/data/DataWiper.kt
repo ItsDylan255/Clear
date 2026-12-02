@@ -32,6 +32,7 @@ object DataWiper {
 
         // 4. Kleine Einstellungen zuruecksetzen
         ThemePreferences.reset()
+        AnkerPreferences.reset()
         EarlyWarningStore.reset(app)
         AppLanguage.reset(app)
         // "clear_active_ideas", "clear_active_exercise" und "clear_defaults" gibt es nur noch bei Installationen aelterer Versionen

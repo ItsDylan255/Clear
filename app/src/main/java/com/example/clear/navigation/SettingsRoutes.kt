@@ -9,6 +9,11 @@ object SettingsRoutes {
     const val QUOTE_REMINDERS = "einstellungen_zitat_erinnerungen"
     const val MY_DATA = "einstellungen_meine_daten"
     const val EXTRAS = "einstellungen_extras"
+    const val ANKER = "einstellungen_anker"
+    const val EMERGENCY = "einstellungen_notfallkarte"
+    const val EMERGENCY_PERSON = "einstellungen_notfallperson_bearbeiten"
+    const val EMERGENCY_PLAN = "einstellungen_notfallplan_bearbeiten"
+    const val WARNING_SIGNS = "einstellungen_warnzeichen"
 
 
     const val MEDITATION_REMINDER = "einstellungen_meditation_erinnerung"

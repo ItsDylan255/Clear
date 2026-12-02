@@ -1,5 +1,7 @@
 package com.example.clear.ui.anker
 
+import com.example.clear.navigation.AnkerRoutes
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -26,7 +28,7 @@ import kotlinx.coroutines.launch
 
 class QuotesViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     private val repo = QuoteRepository(ClearDatabase.getInstance(app).quoteDao())
-    private val emotion: String? = handle.get<String>("emotion")
+    private val emotion: String? = handle.get<String>("emotion")?.takeIf { it != AnkerRoutes.ALL }
 
     /** Name der gewaehlten Emotion fuer die Ueberschrift. */
     val emotionName: String? = Situations.fromId(emotion)?.name
@@ -52,7 +54,7 @@ data class QuoteEditorState(
 class QuoteEditorViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     private val repo = QuoteRepository(ClearDatabase.getInstance(app).quoteDao())
     private val quoteId: Long = handle.get<Long>("quoteId") ?: -1L
-    private val emotion: String? = handle.get<String>("emotion")
+    private val emotion: String? = handle.get<String>("emotion")?.takeIf { it != AnkerRoutes.ALL }
     private var existingTags = ""
     private var createdAt = 0L
     private var saving = false
@@ -115,7 +117,7 @@ class QuoteEditorViewModel(app: Application, handle: SavedStateHandle) : Android
 
 class LettersViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     private val repo = LetterRepository(ClearDatabase.getInstance(app).letterDao())
-    private val emotion: String? = handle.get<String>("emotion")
+    private val emotion: String? = handle.get<String>("emotion")?.takeIf { it != AnkerRoutes.ALL }
 
     /** Name der gewaehlten Emotion fuer die Ueberschrift. */
     val emotionName: String? = Situations.fromId(emotion)?.name
@@ -156,7 +158,7 @@ data class LetterEditorState(
 class LetterEditorViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {
     private val repo = LetterRepository(ClearDatabase.getInstance(app).letterDao())
     private val letterId: Long = handle.get<Long>("letterId") ?: -1L
-    private val emotion: String? = handle.get<String>("emotion")
+    private val emotion: String? = handle.get<String>("emotion")?.takeIf { it != AnkerRoutes.ALL }
     private var existingTags = ""
     private var createdAt = 0L
     private var saving = false

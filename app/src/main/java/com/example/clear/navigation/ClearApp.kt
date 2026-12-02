@@ -61,7 +61,7 @@ import com.example.clear.ui.akut.ThoughtDetailScreen
 import com.example.clear.ui.akut.ThoughtFlowScreen
 import com.example.clear.ui.akut.ThoughtListScreen
 import com.example.clear.ui.akut.SituationScreen
-import com.example.clear.ui.anker.AnkerEmotionPickScreen
+import com.example.clear.ui.anker.AnkerManageScreen
 import com.example.clear.ui.anker.EmergencyManageScreen
 import com.example.clear.ui.anker.WarningSignsScreen
 import com.example.clear.ui.anker.AnkerType
@@ -95,6 +95,7 @@ import com.example.clear.ui.checkin.WsasTestScreen
 import com.example.clear.ui.meditation.MeditationPlayerScreen
 import com.example.clear.ui.meditation.MeditationScreen
 import com.example.clear.ui.settings.AppearanceScreen
+import com.example.clear.ui.settings.AnkerSettingsScreen
 import com.example.clear.ui.settings.ExtrasSettingsScreen
 import com.example.clear.ui.settings.LanguageScreen
 import com.example.clear.ui.settings.CheckInReminderScreen
@@ -111,13 +112,7 @@ import com.example.clear.ui.theme.ClearSurfaceSoft
 import com.example.clear.ui.theme.ClearTextDark
 import com.example.clear.ui.theme.ClearTextSecondary
 
-// Eigene Route fuer die Notfallkarte-Bearbeitung, wenn sie aus dem Akut-Tab geoeffnet wird.
-// So bleibt der Akut-Tab in der Leiste markiert.
-private const val ANKER_EMERGENCY_PERSON = "anker_notfallperson_bearbeiten"
-private const val ANKER_EMERGENCY_PLAN = "anker_notfallplan_bearbeiten"
-private const val ANKER_WARNING_SIGNS = "anker_warnzeichen"
-// Anker-Ansicht einer Emotion (gleiche Seiten, eigene Routen je Bereich)
-private val akutView = AnkerViewRoutes("akut_ansicht")
+// Einzelansichten der Anker-Inhalte (Zitat, Bild, Musik, Brief)
 private val ankerView = AnkerViewRoutes("anker_ansicht")
 // Verlaufsseite im Check-in-Bereich
 private const val CHECKIN_HISTORY = "checkin_verlauf"
@@ -147,8 +142,8 @@ private val routesWithoutBottomBar = setOf(
     CheckInRoutes.FLOW, CHECKIN_PHQ_TEST, CHECKIN_WHO5_TEST, CHECKIN_WSAS_TEST, AkutRoutes.THOUGHT_NEW,
     AnkerRoutes.QUOTE_EDITOR, AnkerRoutes.LETTER_EDITOR,
     AnkerRoutes.EVENING_EDIT,
-    ANKER_EMERGENCY_PERSON, ANKER_EMERGENCY_PLAN
-) + akutView.singleViewPatterns + ankerView.singleViewPatterns
+    SettingsRoutes.EMERGENCY_PERSON, SettingsRoutes.EMERGENCY_PLAN
+) + ankerView.singleViewPatterns
 
 private const val HOME_START = "home_start"
 
@@ -316,7 +311,7 @@ fun ClearApp() {
                         onOpenHistory = { navController.navigate(CHECKIN_HISTORY) },
                         onOpenSettings = { navController.navigate(SettingsRoutes.START) },
                         onOpenEmergencyCard = { navController.navigate(AkutRoutes.EMERGENCY) },
-                        onOpenBadDayPlan = { navController.navigate(ANKER_EMERGENCY_PLAN) }
+                        onOpenBadDayPlan = { navController.navigate(SettingsRoutes.EMERGENCY_PLAN) }
                     )
                 }
                 composable(CHECKIN_WSAS) {
@@ -420,11 +415,33 @@ fun ClearApp() {
                         onOpenLanguage = { navController.navigate(SettingsRoutes.LANGUAGE) },
                         onOpenReminders = { navController.navigate(SettingsRoutes.REMINDERS) },
                         onOpenExtras = { navController.navigate(SettingsRoutes.EXTRAS) },
+                        onOpenAnker = { navController.navigate(SettingsRoutes.ANKER) },
+                        onOpenEmergency = { navController.navigate(SettingsRoutes.EMERGENCY) },
                         onOpenMyData = { navController.navigate(SettingsRoutes.MY_DATA) }
                     )
                 }
                 composable(SettingsRoutes.EXTRAS) {
                     ExtrasSettingsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(SettingsRoutes.ANKER) {
+                    AnkerSettingsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(SettingsRoutes.EMERGENCY) {
+                    EmergencyManageScreen(
+                        onBack = { navController.popBackStack() },
+                        onEditPerson = { navController.navigate(SettingsRoutes.EMERGENCY_PERSON) },
+                        onEditPlan = { navController.navigate(SettingsRoutes.EMERGENCY_PLAN) },
+                        onEditWarningSigns = { navController.navigate(SettingsRoutes.WARNING_SIGNS) }
+                    )
+                }
+                composable(SettingsRoutes.EMERGENCY_PERSON) {
+                    EmergencyPersonEditScreen(onClose = { navController.popBackStack() })
+                }
+                composable(SettingsRoutes.EMERGENCY_PLAN) {
+                    EmergencyPlanEditScreen(onClose = { navController.popBackStack() })
+                }
+                composable(SettingsRoutes.WARNING_SIGNS) {
+                    WarningSignsScreen(onBack = { navController.popBackStack() })
                 }
                 composable(SettingsRoutes.APPEARANCE) {
                     AppearanceScreen(onBack = { navController.popBackStack() })
@@ -514,7 +531,6 @@ fun ClearApp() {
                             situation = situation,
                             onBack = { navController.popBackStack() },
                             onOpenExercise = { navController.navigate(AkutRoutes.exercise(it.id)) },
-                            onOpenAnker = { navController.navigate(akutView.view(situation.id)) },
                             onOpenEmergency = { navController.navigate(AkutRoutes.EMERGENCY) }
                         )
                     }
@@ -558,16 +574,33 @@ fun ClearApp() {
                         onOpenEmergency = { navController.navigate(AkutRoutes.EMERGENCY) }
                     )
                 }
-                ankerViewRoutes(navController, akutView)
             }
 
             // --- Anker ---
             navigation(startDestination = AnkerRoutes.START, route = AppTab.Anker.route) {
                 composable(AnkerRoutes.START) {
                     AnkerScreen(
+                        onManage = { navController.navigate(AnkerRoutes.MANAGE) },
+                        onOpenQuote = { id, ids -> navController.navigate(ankerView.quote(id, ids)) },
+                        onOpenImage = { id, ids -> navController.navigate(ankerView.image(id, ids)) },
+                        onOpenTrack = { id, ids -> navController.navigate(ankerView.track(id, ids)) },
+                        onOpenLetter = { id, ids -> navController.navigate(ankerView.letter(id, ids)) }
+                    )
+                }
+                composable(AnkerRoutes.MANAGE) {
+                    AnkerManageScreen(
+                        onBack = { navController.popBackStack() },
                         onOpenEvening = { navController.navigate(AnkerRoutes.EVENING) },
-                        onOpenEmergency = { navController.navigate(AnkerRoutes.EMERGENCY) },
-                        onOpenType = { navController.navigate(AnkerRoutes.pick(it.id)) }
+                        onOpenType = { type ->
+                            navController.navigate(
+                                when (type) {
+                                    AnkerType.Quotes -> AnkerRoutes.quotes(AnkerRoutes.ALL)
+                                    AnkerType.Images -> AnkerRoutes.images(AnkerRoutes.ALL)
+                                    AnkerType.Music -> AnkerRoutes.music(AnkerRoutes.ALL)
+                                    AnkerType.Letters -> AnkerRoutes.letters(AnkerRoutes.ALL)
+                                }
+                            )
+                        }
                     )
                 }
                 composable(AnkerRoutes.EVENING) {
@@ -581,45 +614,6 @@ fun ClearApp() {
                     arguments = listOf(navArgument("entryId") { type = NavType.LongType })
                 ) {
                     EveningEditScreen(onClose = { navController.popBackStack() })
-                }
-                composable(AnkerRoutes.EMERGENCY) {
-                    EmergencyManageScreen(
-                        onBack = { navController.popBackStack() },
-                        onEditPerson = { navController.navigate(ANKER_EMERGENCY_PERSON) },
-                        onEditPlan = { navController.navigate(ANKER_EMERGENCY_PLAN) },
-                        onEditWarningSigns = { navController.navigate(ANKER_WARNING_SIGNS) }
-                    )
-                }
-                composable(ANKER_EMERGENCY_PERSON) {
-                    EmergencyPersonEditScreen(onClose = { navController.popBackStack() })
-                }
-                composable(ANKER_EMERGENCY_PLAN) {
-                    EmergencyPlanEditScreen(onClose = { navController.popBackStack() })
-                }
-                composable(ANKER_WARNING_SIGNS) {
-                    WarningSignsScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = AnkerRoutes.PICK,
-                    arguments = listOf(navArgument("type") { type = NavType.StringType })
-                ) { entry ->
-                    val ankerType = AnkerType.fromId(entry.arguments?.getString("type"))
-                    if (ankerType != null) {
-                        AnkerEmotionPickScreen(
-                            type = ankerType,
-                            onBack = { navController.popBackStack() },
-                            onPick = { emotion ->
-                                navController.navigate(
-                                    when (ankerType) {
-                                        AnkerType.Quotes -> AnkerRoutes.quotes(emotion)
-                                        AnkerType.Images -> AnkerRoutes.images(emotion)
-                                        AnkerType.Music -> AnkerRoutes.music(emotion)
-                                        AnkerType.Letters -> AnkerRoutes.letters(emotion)
-                                    }
-                                )
-                            }
-                        )
-                    }
                 }
                 ankerViewRoutes(navController, ankerView)
                 composable(
@@ -659,7 +653,7 @@ fun ClearApp() {
                 ) {
                     LetterReaderScreen(
                         onBack = { navController.popBackStack() },
-                        onEdit = { navController.navigate(AnkerRoutes.letterEditor(it, "unknown")) }
+                        onEdit = { navController.navigate(AnkerRoutes.letterEditor(it, AnkerRoutes.ALL)) }
                     )
                 }
                 composable(
